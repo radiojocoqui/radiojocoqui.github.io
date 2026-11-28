@@ -126,6 +126,44 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+/* ORGANIZACIÓN DE MISIONES */
+
+.grid {
+  grid-template-columns: 1fr;
+}
+
+.mission-group {
+  margin: 14px 0;
+  border: 1px solid #35465c;
+  border-radius: 12px;
+  background: #101a2a;
+  overflow: hidden;
+}
+
+.mission-group > summary {
+  padding: 18px;
+  cursor: pointer;
+  color: #e0c092;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.mission-group[open] > summary {
+  background: #25354a;
+  border-bottom: 1px solid #35465c;
+}
+
+.mission-group-content {
+  padding: 0 18px;
+}
+
+.mission-group .mission-group {
+  margin: 12px 0;
+}
+
+.mission-group .item:first-child {
+  border-top: none;
+}
 </style>
 </head>
 
@@ -367,8 +405,85 @@ async function renderArea(area, access) {
     return;
   }
 
-  for (const mission of missions) {
+    const groups = new Map();
 
+  function createGroup(parent, title) {
+    const details = document.createElement("details");
+    details.className = "mission-group";
+
+    const summary = node("summary", title);
+    const content = node(
+      "div", "", "mission-group-content"
+    );
+
+    details.append(summary, content);
+    parent.append(details);
+
+    return { summary, content };
+  }
+
+  function roomNumber(mission) {
+    const text = mission.title + " " +
+      (mission.description || "");
+
+    const match = text.match(
+      /(?:cuarto|habitaci[oó]n)\s*[-:#]?\s*0*(\d+)/i
+    );
+
+    return match ? Number(match[1]) : 0;
+  }
+
+  const orderedMissions = [...missions].sort(
+    (a, b) =>
+      (roomNumber(a) || 999) -
+      (roomNumber(b) || 999)
+  );
+
+  let upstairs = null;
+
+  for (const mission of orderedMissions) {
+
+    const room = area === "casa"
+      ? roomNumber(mission)
+      : 0;
+
+    const isUpstairs = [2, 3, 4].includes(room);
+
+    const key = room ? "room-" + room : "general";
+
+    if (!groups.has(key)) {
+
+      let parent = missionsBox;
+
+      if (isUpstairs) {
+        if (!upstairs) {
+          upstairs = createGroup(
+            missionsBox,
+            "CUARTOS DE ARRIBA"
+          );
+        }
+
+        parent = upstairs.content;
+      }
+
+      const label = room
+        ? "CUARTO " + String(room).padStart(2, "0")
+        : "MISIONES GENERALES";
+
+      const group = createGroup(parent, label);
+
+      const count = orderedMissions.filter(
+        m => (area === "casa" ? roomNumber(m) : 0)
+          === room
+      ).length;
+
+      group.summary.textContent =
+        label + " · " + count + " misiones";
+
+      groups.set(key, group.content);
+    }
+
+    const missionTarget = groups.get(key);
     const item = node("div", "", "item");
 
     item.append(
@@ -539,8 +654,7 @@ async function renderArea(area, access) {
 
     item.append(updates);
 
-    missionsBox.append(item);
-
+    missionTarget.append(item);
     await loadUpdates(mission.id, item);
   }
 }
