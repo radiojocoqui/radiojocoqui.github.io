@@ -164,6 +164,56 @@ textarea {
 .mission-group .item:first-child {
   border-top: none;
 }
+/* CONTROL INTERNO DE HABITACIONES */
+
+.room-category {
+  margin: 12px 0;
+  border: 1px solid #2d4057;
+  border-radius: 9px;
+  background: #19283b;
+  overflow: hidden;
+}
+
+.room-category > summary {
+  padding: 16px;
+  color: #e5eaf2;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.room-category > summary::-webkit-details-marker {
+  display: none;
+}
+
+.room-category > summary::after {
+  content: "›";
+  color: #e0c092;
+  font-size: 24px;
+}
+
+.room-category[open] > summary::after {
+  transform: rotate(90deg);
+}
+
+.room-category[open] > summary {
+  background: #25374d;
+}
+
+.room-category-content {
+  padding: 0 16px;
+}
+
+.room-subtitle {
+  color: #aebdce;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  margin: 20px 0 14px;
+}
 </style>
 </head>
 
@@ -483,7 +533,86 @@ async function renderArea(area, access) {
       groups.set(key, group.content);
     }
 
-    const missionTarget = groups.get(key);
+    let missionTarget = groups.get(key);
+
+if (area === "casa" && room) {
+
+  const roomContent = missionTarget;
+
+  const categories = [
+    ["cleaning", "Misiones de limpieza"],
+    ["maintenance", "Misiones de mantenimiento"],
+    ["equipment", "Equipamiento faltante"]
+  ];
+
+  if (!roomContent.dataset.organized) {
+
+    roomContent.dataset.organized = "true";
+
+    const subtitle = document.createElement("p");
+    subtitle.className = "room-subtitle";
+    subtitle.textContent = "CONTROL DE HABITACIÓN";
+    roomContent.append(subtitle);
+
+    for (const [id, label] of categories) {
+
+      const section = document.createElement("details");
+      section.className = "room-category";
+
+      const heading = document.createElement("summary");
+      heading.textContent = label;
+
+      const content = document.createElement("div");
+      content.className = "room-category-content";
+      content.dataset.category = id;
+
+      section.append(heading, content);
+      roomContent.append(section);
+    }
+  }
+
+  const task = mission.title
+    .replace(/^Cuarto\s+\d+\s*-\s*/i, "")
+    .toLowerCase()
+    .trim();
+
+  const cleaning = [
+    "limpieza profunda",
+    "plafón de luz",
+    "ventilador",
+    "cortinas",
+    "lámparas",
+    "cubresillón",
+    "mesas"
+  ];
+
+  let category = "maintenance";
+
+  if (cleaning.includes(task)) {
+    category = "cleaning";
+  }
+
+  if (
+    (room === 2 && [
+      "bote de basura",
+      "portapapel",
+      "mosquitero"
+    ].includes(task))
+    ||
+    (room === 4 && [
+      "portatoallas",
+      "dispensador de jabón",
+      "ajustador de cortinas",
+      "mueble para sábanas"
+    ].includes(task))
+  ) {
+    category = "equipment";
+  }
+
+  missionTarget = roomContent.querySelector(
+    '[data-category="' + category + '"]'
+  );
+}
     const item = node("div", "", "item");
 
     item.append(
