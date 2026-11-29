@@ -331,6 +331,140 @@ const $ = id => document.getElementById(id);
 
 let adminUser = null;
 let approvedCollaborators = [];
+  // CONTROL GENERAL DE USUARIOS
+
+async function loadRJUsers() {
+
+  const { data, error } = await db.rpc(
+    "rj_admin_list_users"
+  );
+
+  if (error) {
+    console.error(error);
+    $("rjAllUsers").textContent =
+      "Error al cargar usuarios: " + error.message;
+    return;
+  }
+
+  const users = data || [];
+
+  const pending = users.filter(
+    u => u.role === "pending"
+  );
+
+  const approved = users.filter(
+    u => u.role === "basic"
+  );
+
+  const admins = users.filter(
+    u => u.role === "admin"
+  );
+
+  $("rjTotalUsers").textContent = users.length;
+  $("rjPendingUsers").textContent = pending.length;
+
+  function renderUsers(containerId, list) {
+
+    const container = $(containerId);
+    container.replaceChildren();
+
+    if (!list.length) {
+      container.textContent = "No hay usuarios.";
+      return;
+    }
+
+    list.forEach(user => {
+
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        padding:16px 0;
+        border-bottom:1px solid #344459;
+        overflow-wrap:anywhere;
+      `;
+
+      const email = document.createElement("strong");
+      email.textContent = user.email;
+      card.appendChild(email);
+
+      const status = document.createElement("p");
+
+      status.textContent =
+        user.role === "pending"
+          ? "Pendiente de aprobación"
+          : user.role === "admin"
+          ? "Administrador"
+          : user.role === "basic"
+          ? "Registro aprobado"
+          : "Sin perfil asignado";
+
+      status.style.color = "#e7bc83";
+      card.appendChild(status);
+
+      const verification = document.createElement("p");
+
+      verification.textContent = user.email_confirmed
+        ? "Correo confirmado"
+        : "Correo sin confirmar";
+
+      verification.style.color = user.email_confirmed
+        ? "#86efac"
+        : "#aab8ca";
+
+      card.appendChild(verification);
+
+      if (user.role === "pending") {
+
+        const button = document.createElement("button");
+
+        button.textContent = "Aprobar registro";
+
+        button.style.cssText = `
+          background:#285b46;
+          color:white;
+          padding:10px 16px;
+          border:0;
+          border-radius:8px;
+          cursor:pointer;
+        `;
+
+        button.onclick = async () => {
+
+          if (!confirm("¿Aprobar este registro?")) return;
+
+          button.disabled = true;
+
+          const { error } = await db.rpc(
+            "approve_user",
+            { target_user_id: user.user_id }
+          );
+
+          if (error) {
+            alert(error.message);
+            button.disabled = false;
+            return;
+          }
+
+          await loadRJUsers();
+
+        };
+
+        card.appendChild(button);
+
+      }
+
+      container.appendChild(card);
+
+    });
+
+  }
+
+  renderUsers("rjAllUsers", users);
+  renderUsers("rjPendingList", pending);
+  renderUsers("rjApprovedList", approved);
+  renderUsers("rjAdminList", admins);
+
+}
 
 function show(id) {
   for (const name of [
