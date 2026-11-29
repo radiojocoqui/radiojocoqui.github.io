@@ -195,6 +195,49 @@ button:disabled {
   </div>
 
   <div class="card">
+    <div id="rjUserPanel" style="margin-bottom:30px;">
+
+  <h2 style="color:#e7bc83;">
+    CONTROL DE USUARIOS
+  </h2>
+
+  <p>Registro general · Radio Jocoqui</p>
+
+  <div style="display:flex;gap:30px;margin:20px 0;">
+
+    <div>
+      <p>Usuarios registrados</p>
+      <h2 id="rjTotalUsers">—</h2>
+    </div>
+
+    <div>
+      <p>Registros pendientes</p>
+      <h2 id="rjPendingUsers">—</h2>
+    </div>
+
+  </div>
+
+  <details class="rj-user-menu">
+    <summary>Todos los usuarios</summary>
+    <div id="rjAllUsers"></div>
+  </details>
+
+  <details class="rj-user-menu">
+    <summary>Registros pendientes</summary>
+    <div id="rjPendingList"></div>
+  </details>
+
+  <details class="rj-user-menu">
+    <summary>Usuarios aprobados</summary>
+    <div id="rjApprovedList"></div>
+  </details>
+
+  <details class="rj-user-menu">
+    <summary>Administradores</summary>
+    <div id="rjAdminList"></div>
+  </details>
+
+</div>
     <h2>Solicitudes de acceso</h2>
     <p class="muted">
       Autoriza usuarios para Casa, Radio o ambas áreas.
