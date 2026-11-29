@@ -93,6 +93,63 @@ button:disabled {
   margin-bottom: 7px;
 }
 [hidden] { display: none !important; }
+/* CONTROL DE USUARIOS */
+
+#rjUserPanel {
+  padding: 18px;
+  background: #101a29;
+  border: 1px solid #304258;
+  border-radius: 14px;
+}
+
+#rjUserPanel .rj-user-menu {
+  margin: 12px 0;
+  background: #19283a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#rjUserPanel .rj-user-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  color: #e5e7eb;
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+  list-style: none;
+}
+
+#rjUserPanel summary::-webkit-details-marker {
+  display: none;
+}
+
+#rjUserPanel .rj-user-menu summary::after {
+  content: "›";
+  font-size: 24px;
+  color: #e7bc83;
+}
+
+#rjUserPanel .rj-user-menu[open] summary::after {
+  transform: rotate(90deg);
+}
+
+#rjUserPanel .rj-user-menu[open] summary {
+  background: #243448;
+}
+
+#rjUserPanel .rj-user-menu > div {
+  padding: 14px;
+}
+
+#rjTotalUsers {
+  color: #ffffff;
+}
+
+#rjPendingUsers {
+  color: #e7bc83;
+}
 </style>
 </head>
 
