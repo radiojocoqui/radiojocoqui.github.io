@@ -716,6 +716,84 @@ heading.innerHTML = `
       const content = document.createElement("div");
       content.className = "room-category-content";
       content.dataset.category = id;
+      if (id === "inventory") {
+
+  section.addEventListener("toggle", async () => {
+
+    if (!section.open) return;
+
+    content.textContent = "Cargando inventario...";
+
+    const { data: items, error: inventoryError } = await db
+      .from("rj_room_inventory")
+      .select("category,item_name,quantity,color,description,condition")
+      .eq("room_number", room)
+      .order("category")
+      .order("item_name");
+
+    content.replaceChildren();
+
+    if (inventoryError) {
+      content.append(
+        node("p", inventoryError.message, "error")
+      );
+      return;
+    }
+
+    if (!items || !items.length) {
+      content.append(
+        node("p", "No hay inventario registrado o disponible.")
+      );
+      return;
+    }
+
+    const totalItems = items.reduce(
+      (sum, item) => sum + Number(item.quantity), 0
+    );
+
+    const totalLabel = node(
+      "h3", "Total de artículos: " + totalItems
+    );
+
+    totalLabel.style.color = "#e5b47e";
+    content.append(totalLabel);
+
+    for (const item of items) {
+
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        background:#19283a;
+        padding:15px;
+        border-radius:10px;
+        margin:10px 0;
+      `;
+
+      const title = node(
+        "strong",
+        item.quantity + " × " + item.item_name
+      );
+
+      title.style.color = "#e5b47e";
+
+      card.append(title);
+
+      if (item.color) {
+        card.append(node("p", "Color: " + item.color));
+      }
+
+      if (item.description) {
+        card.append(node("p", item.description));
+      }
+
+      card.append(
+        node("p", "Estado: " + (item.condition || "Sin verificar"))
+      );
+
+      content.append(card);
+    }
+  });
+}
 
       section.append(heading, content);
       roomContent.append(section);
