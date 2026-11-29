@@ -164,57 +164,145 @@ textarea {
 .mission-group .item:first-child {
   border-top: none;
 }
+
 /* CONTROL INTERNO DE HABITACIONES */
+
+.room-dashboard {
+  background: #101a29;
+  border-radius: 12px;
+  padding: 14px;
+  font-family: Arial, sans-serif;
+}
+
+.room-heading {
+  color: #e0bd89;
+  font-size: 20px;
+  font-weight: 600;
+  margin: 4px 0 16px;
+}
+
+.room-subtitle {
+  color: #c5c9d0;
+  font-size: 14px;
+  letter-spacing: 0;
+  margin: 0 0 14px;
+}
+
+.room-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.room-stat-label {
+  color: #c5c9d0;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.room-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #f1f3f7;
+}
+
+.room-progress {
+  height: 5px;
+  background: #354154;
+  border-radius: 20px;
+  margin: 14px 0 12px;
+  overflow: hidden;
+}
+
+.room-progress-fill {
+  height: 100%;
+  background: #e0bd89;
+  border-radius: 20px;
+  transition: width .3s ease;
+}
 
 .room-category {
   margin: 12px 0;
-  border: 1px solid #2d4057;
-  border-radius: 9px;
-  background: #19283b;
+  border: none;
+  border-radius: 8px;
+  background: #192739;
   overflow: hidden;
 }
 
 .room-category > summary {
-  padding: 16px;
-  color: #e5eaf2;
-  font-size: 15px;
-  font-weight: 500;
+  min-height: 50px;
+  padding: 14px 13px;
+  color: #e4e7ed;
+  font-size: 16px;
+  font-weight: 400;
   cursor: pointer;
   list-style: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
+  letter-spacing: 0;
 }
 
 .room-category > summary::-webkit-details-marker {
   display: none;
 }
 
+.room-category > summary svg {
+  width: 16px;
+  height: 16px;
+  color: #e0bd89;
+  flex-shrink: 0;
+}
+
 .room-category > summary::after {
-  content: "›";
-  color: #e0c092;
-  font-size: 24px;
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid #e4e7ed;
+  border-top: 1.5px solid #e4e7ed;
+  transform: rotate(45deg);
+  margin-left: auto;
+  margin-right: 6px;
 }
 
 .room-category[open] > summary::after {
-  transform: rotate(90deg);
+  transform: rotate(135deg);
+}
+
+.room-category > summary:hover {
+  background: #233449;
 }
 
 .room-category[open] > summary {
-  background: #25374d;
+  background: #233449;
 }
 
 .room-category-content {
-  padding: 0 16px;
+  padding: 0 14px;
 }
 
-.room-subtitle {
-  color: #aebdce;
-  font-size: 12px;
-  letter-spacing: 1.5px;
-  margin: 20px 0 14px;
+.room-category-content p {
+  line-height: 1.5;
 }
-</style>
+
+.room-dashboard .mission-group {
+  border: none;
+}
+
+@media(max-width:600px) {
+  .room-dashboard {
+    padding: 10px;
+  }
+
+  .room-category > summary {
+    font-size: 14px;
+  }
+
+  .room-stat-value {
+    font-size: 22px;
+  }
+}
+
 </head>
 
 <body>
