@@ -791,6 +791,87 @@ heading.innerHTML = `
       );
 
       content.append(card);
+      const { data: canEdit } = await db.rpc("is_admin");
+
+if (canEdit === true) {
+
+  const editButton = document.createElement("button");
+
+  editButton.textContent = "Editar artículo";
+
+  editButton.style.cssText = `
+    background:#26384d;
+    color:#e5b47e;
+    border:1px solid #42546a;
+    padding:10px 16px;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:10px;
+  `;
+
+  editButton.onclick = async () => {
+
+    const quantity = prompt(
+      "Cantidad de artículos:",
+      item.quantity
+    );
+
+    if (quantity === null) return;
+
+    if (
+      quantity.trim() === "" ||
+      !Number.isSafeInteger(Number(quantity)) ||
+      Number(quantity) < 0
+    ) {
+      alert("Introduce una cantidad válida.");
+      return;
+    }
+
+    const condition = prompt(
+      "Estado del artículo:",
+      item.condition || "Sin verificar"
+    );
+
+    if (condition === null) return;
+
+    if (!condition.trim()) {
+      alert("Introduce un estado válido.");
+      return;
+    }
+
+    editButton.disabled = true;
+
+    const { data: saved, error } = await db
+      .from("rj_room_inventory")
+      .update({
+        quantity: Number(quantity),
+        condition: condition.trim(),
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", item.id)
+      .select("id")
+      .single();
+
+    editButton.disabled = false;
+
+    if (error || !saved) {
+      alert("No se pudo guardar el artículo: " +
+        (error?.message || "Sin autorización"));
+      return;
+    }
+
+    alert("Inventario actualizado correctamente.");
+
+    section.open = false;
+
+    setTimeout(() => {
+      section.open = true;
+    }, 100);
+
+  };
+
+  card.append(editButton);
+}
     }
   });
 }
