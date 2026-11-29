@@ -726,7 +726,7 @@ heading.innerHTML = `
 
     const { data: items, error: inventoryError } = await db
       .from("rj_room_inventory")
-      .select("category,item_name,quantity,color,description,condition")
+      .select("id,category,item_name,quantity,color,description,condition")
       .eq("room_number", room)
       .order("category")
       .order("item_name");
