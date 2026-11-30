@@ -689,7 +689,61 @@ function node(tag, text = "", className = "") {
       node("span", "Pendiente de aprobación", "tag")
     );
 
-    target.append(item);
+    const approveBtn = node("button", "APROBAR");
+const rejectBtn = node("button", "RECHAZAR");
+
+approveBtn.style.background = "#286345";
+approveBtn.style.color = "#ffffff";
+
+rejectBtn.style.background = "#a54b50";
+rejectBtn.style.color = "#ffffff";
+rejectBtn.style.marginLeft = "10px";
+
+async function reviewApplication(approve) {
+  const action = approve ? "aprobar" : "rechazar";
+
+  if (!confirm("¿Deseas " + action + " esta solicitud?")) {
+    return;
+  }
+
+  approveBtn.disabled = true;
+  rejectBtn.disabled = true;
+
+  const { error } = await db.rpc(
+    approve
+      ? "rj_approve_mission_application"
+      : "rj_reject_mission_application",
+    {
+      p_application_id: application.id
+    }
+  );
+
+  if (error) {
+    notice(error.message, true);
+    approveBtn.disabled = false;
+    rejectBtn.disabled = false;
+    return;
+  }
+
+  await refresh();
+
+  notice(
+    approve
+      ? "Solicitud aprobada correctamente."
+      : "Solicitud rechazada correctamente."
+  );
+}
+
+approveBtn.onclick = () => reviewApplication(true);
+rejectBtn.onclick = () => reviewApplication(false);
+
+const actions = document.createElement("div");
+actions.style.marginTop = "15px";
+
+actions.append(approveBtn, rejectBtn);
+item.append(actions);
+
+target.append(item);
 
   }
 
