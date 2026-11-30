@@ -673,7 +673,26 @@ function node(tag, text = "", className = "") {
     return;
   }
 
-  const applicantIds = [
+  const missionIds = [
+  ...new Set(data.map(application => application.mission_id))
+];
+
+const {
+  data: missionRecords,
+  error: missionRecordsError
+} = await db
+  .from("rj_missions")
+  .select("id,title")
+  .in("id", missionIds);
+
+const missionNames = new Map();
+
+if (!missionRecordsError) {
+  for (const mission of missionRecords || []) {
+    missionNames.set(mission.id, mission.title);
+  }
+}
+    const applicantIds = [
   ...new Set(data.map(application => application.user_id))
 ];
 
@@ -699,7 +718,9 @@ if (!applicantProfilesError) {
 
     item.append(
       node("h3", "Solicitud de misión"),
-      node("p", "Misión: " + application.mission_id),
+      node("p", "Misión: " +
+  (missionNames.get(application.mission_id) ||
+   "Misión no identificada")),
       node("p", "Solicitante: " +
   (applicantNames.get(application.user_id) ||
    "Sin nombre registrado")),
