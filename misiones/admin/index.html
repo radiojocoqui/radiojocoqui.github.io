@@ -673,7 +673,25 @@ function node(tag, text = "", className = "") {
     return;
   }
 
-  for (const application of data) {
+  const applicantIds = [
+  ...new Set(data.map(application => application.user_id))
+];
+
+const {
+  data: applicantProfiles,
+  error: applicantProfilesError
+} = await db
+  .from("profiles")
+  .select("id,display_name")
+  .in("id", applicantIds);
+
+const applicantNames = new Map();
+
+if (!applicantProfilesError) {
+  for (const profile of applicantProfiles || []) {
+    applicantNames.set(profile.id, profile.display_name);
+  }
+}for (const application of data) {
 
     const item = document.createElement("div");
 
@@ -682,7 +700,9 @@ function node(tag, text = "", className = "") {
     item.append(
       node("h3", "Solicitud de misión"),
       node("p", "Misión: " + application.mission_id),
-      node("p", "Solicitante: " + application.user_id),
+      node("p", "Solicitante: " +
+  (applicantNames.get(application.user_id) ||
+   "Sin nombre registrado")),
       node("p", "Fecha de realización: " +
         application.proposed_start_date),
       node("p", application.message || "Sin comentarios"),
