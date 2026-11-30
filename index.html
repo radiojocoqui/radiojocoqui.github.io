@@ -1869,7 +1869,7 @@ function element(tag,className,text){const el=document.createElement(tag);if(cla
 
 async function showSection(name){
 
-  if(name === 'Casa Jocoqui'){
+  if(name === 'Casa Jocoqui' || name === 'Misiones'){
 
     const overlay = document.createElement('div');
 
@@ -1884,8 +1884,10 @@ async function showSection(name){
 
     const frame = document.createElement('iframe');
 
-    frame.src = '/casa-jocoqui/';
-    frame.title = 'Casa Jocoqui';
+    frame.src = name === 'Misiones'
+  ? '/misiones/'
+  : '/casa-jocoqui/';
+    frame.title = name;
 
     frame.style.cssText = `
       width:100%;
@@ -1920,10 +1922,7 @@ async function showSection(name){
 
     return;
   }
- if(name === 'Misiones'){
-   window.location.href = '/misiones/';
-   return;
- }
+ 
  if(name==='Eventos' && !(await window.jocoquiCheckEventAccess()))return;
  const data=sectionData[name];if(!data)return;
 
