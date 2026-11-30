@@ -1887,7 +1887,7 @@ function element(tag,className,text){const el=document.createElement(tag);if(cla
 
 async function showSection(name){
 
-  if(name === 'Casa Jocoqui' || name === 'Misiones'){
+  if(name === 'Casa Jocoqui' || name === 'Misiones' || name === 'Colección de música'){
 
     const overlay = document.createElement('div');
 
@@ -1904,7 +1904,9 @@ z-index:250;
 
     frame.src = name === 'Misiones'
   ? '/misiones/'
-  : '/casa-jocoqui/';
+  : name === 'Colección de música'
+    ? '/biblioteca/admin/'
+    : '/casa-jocoqui/';
     frame.title = name;
 
     frame.style.cssText = `
