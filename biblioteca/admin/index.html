@@ -141,6 +141,27 @@ function showSelectedFile() {
     return;
   }
 
+  if (document.getElementById('uploadBtn').disabled) {
+    return;
+  }
+
+  if (!file.name.toLowerCase().endsWith('.mp3')) {
+    selectedFile.textContent = 'Solo archivos MP3.';
+    return;
+  }
+
+  if (file.size > 200 * 1024 * 1024) {
+    selectedFile.textContent = 'El archivo supera los 200 MB.';
+    return;
+  }
+
+  document.getElementById('title').value =
+    file.name.replace(/\.mp3$/i, '').slice(0, 160);
+
+  if (!document.getElementById('artist').value.trim()) {
+    document.getElementById('artist').value = 'Sin especificar';
+  }
+
   const sizeMB = (file.size / 1024 / 1024).toFixed(1);
   selectedFile.textContent = `${file.name} · ${sizeMB} MB`;
 
@@ -148,6 +169,8 @@ function showSelectedFile() {
   progressBar.style.width = '0%';
   progressLabel.textContent = '0%';
   progressTrack.setAttribute('aria-valuenow', '0');
+  
+  document.getElementById('uploadForm').requestSubmit();
 }
 
 dropzone.addEventListener('click', () => fileInput.click());
