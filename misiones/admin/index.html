@@ -301,7 +301,18 @@ button:disabled {
     </p>
     <div id="requests">Cargando solicitudes...</div>
   </div>
+<div class="card">
+  <h2>Solicitudes de misiones</h2>
 
+  <p class="muted">
+    Revisa, aprueba o rechaza las solicitudes
+    de los colaboradores.
+  </p>
+
+  <div id="missionApplications">
+    Cargando solicitudes de misiones...
+  </div>
+</div>
   <div class="card">
     <h2>Misiones de Casa Jocoqui</h2>
     <div id="casaMissions">Cargando misiones...</div>
@@ -536,16 +547,17 @@ async function init() {
 
   show("dashboard");
 await loadRJUsers();
+  await refresh();
 }
 
 async function refresh() {
   notice("");
 
   await Promise.all([
-    loadRequests(),
-    loadCollaborators()
-  ]);
-
+  loadRequests(),
+  loadCollaborators(),
+  loadMissionApplications()
+]);
   await loadMissions();
 }
 
@@ -630,7 +642,50 @@ async function assignMission(mission, userId, select) {
 
   await loadMissions();
 }
+async function loadMissionApplications() {
 
+  const target = $("missionApplications");
+
+  target.textContent = "Cargando solicitudes...";
+
+  const { data, error } = await db
+    .from("rj_mission_applications")
+    .select("id,mission_id,user_id,proposed_start_date,message,status")
+    .eq("status", "pending");
+
+  if (error) {
+    target.textContent = error.message;
+    return;
+  }
+
+  target.replaceChildren();
+
+  if (!data.length) {
+    target.textContent = "No hay solicitudes pendientes.";
+    return;
+  }
+
+  for (const application of data) {
+
+    const item = document.createElement("div");
+
+    item.className = "item";
+
+    item.append(
+      node("h3", "Solicitud de misión"),
+      node("p", "Misión: " + application.mission_id),
+      node("p", "Solicitante: " + application.user_id),
+      node("p", "Fecha de realización: " +
+        application.proposed_start_date),
+      node("p", application.message || "Sin comentarios"),
+      node("span", "Pendiente de aprobación", "tag")
+    );
+
+    target.append(item);
+
+  }
+
+}
 async function loadRequests() {
   const target = $("requests");
   target.replaceChildren();
