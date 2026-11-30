@@ -710,6 +710,22 @@ if (!applicantProfilesError) {
   for (const profile of applicantProfiles || []) {
     applicantNames.set(profile.id, profile.display_name);
   }
+const missionIds = [
+  ...new Set(data.map(application => application.mission_id))
+];
+
+const { data: missionRows, error: missionsError } = await db
+  .from("rj_missions")
+  .select("id,title")
+  .in("id", missionIds);
+
+const missionNames = new Map();
+
+if (!missionsError) {
+  for (const mission of missionRows || []) {
+    missionNames.set(mission.id, mission.title);
+  }
+}
 }for (const application of data) {
 
     const item = document.createElement("div");
