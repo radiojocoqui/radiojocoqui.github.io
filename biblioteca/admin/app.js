@@ -126,6 +126,15 @@ btn.addEventListener('click', async () => {
 
 cell.appendChild(btn);
 
+const publish = document.createElement('button');
+publish.type = 'button';
+publish.textContent = 'Aprobar y publicar';
+publish.style.marginLeft = '8px';
+publish.disabled = true;
+publish.title = 'Publicación en preparación';
+
+cell.appendChild(publish);
+
       } else {
         for (const [label, next] of [
           ['Aprobar', 'approved'],
