@@ -218,12 +218,19 @@ cell.appendChild(publish);
         status('Preparando reproducción...');
         let audioUrl;
         try {
-          if (/^https:\/\/audio\.radiojocoqui\.com\/musica\/[0-9a-f-]{36}\.mp3$/i.test(track.storage_path)) {
-            audioUrl = track.storage_path;
+          const path = track.storage_path.trim();
+          if (/^https?:\/\//i.test(path)) {
+            const url = new URL(path);
+            if (url.origin !== 'https://audio.radiojocoqui.com' ||
+                !url.pathname.toLowerCase().endsWith('.mp3') ||
+                url.username || url.password) {
+              throw new Error('Ruta pública de audio no válida: ' + path);
+            }
+            audioUrl = url.href;
           } else {
             const { data: signed, error } = await sb.storage
               .from('radio-jocoqui-musica')
-              .createSignedUrl(track.storage_path, 120);
+              .createSignedUrl(path, 120);
             if (error || !signed?.signedUrl) throw error || new Error('URL no disponible');
             audioUrl = signed.signedUrl;
           }
