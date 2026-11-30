@@ -130,8 +130,33 @@ const publish = document.createElement('button');
 publish.type = 'button';
 publish.textContent = 'Aprobar y publicar';
 publish.style.marginLeft = '8px';
-publish.disabled = true;
-publish.title = 'Publicación en preparación';
+publish.title = 'Publicar en Radio Jocoqui';
+publish.addEventListener('click', async () => {
+  if (!confirm(`¿Publicar "${track.title}"? Confirma que tienes autorización para distribuir este audio públicamente.`)) return;
+  publish.disabled = true;
+  btn.disabled = true;
+  publish.textContent = 'Publicando...';
+  try {
+    const result = await workerRequest('/publicar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trackId: track.id })
+    });
+    if (result.publicado !== true || result.estado !== 'approved') {
+      throw new Error('No se confirmó la aprobación.');
+    }
+    status('Publicado: ' + track.title);
+    alert('Canción aprobada y publicada correctamente.');
+    await refresh();
+  } catch (error) {
+    status('Revisar publicación: ' + safeError(error));
+    alert('No se confirmó la publicación. Revisa R2 y Supabase antes de reintentar. ' + safeError(error));
+    await refresh();
+  } finally {
+    publish.textContent = 'Aprobar y publicar';
+    btn.disabled = false;
+  }
+});
 
 cell.appendChild(publish);
 
@@ -190,20 +215,25 @@ cell.appendChild(publish);
         if (activeButton) activeButton.textContent = '▶ Escuchar';
 
         play.disabled = true;
-        status('Preparando reproducción privada...');
-
-        const { data: signed, error } = await sb.storage
-          .from('radio-jocoqui-musica')
-          .createSignedUrl(track.storage_path, 120);
-
-        play.disabled = false;
-
-        if (error || !signed?.signedUrl) {
+        status('Preparando reproducción...');
+        let audioUrl;
+        try {
+          if (/^https:\/\/audio\.radiojocoqui\.com\/musica\/[0-9a-f-]{36}\.mp3$/i.test(track.storage_path)) {
+            audioUrl = track.storage_path;
+          } else {
+            const { data: signed, error } = await sb.storage
+              .from('radio-jocoqui-musica')
+              .createSignedUrl(track.storage_path, 120);
+            if (error || !signed?.signedUrl) throw error || new Error('URL no disponible');
+            audioUrl = signed.signedUrl;
+          }
+        } catch (error) {
           status('No se pudo obtener el audio: ' + safeError(error));
           return;
+        } finally {
+          play.disabled = false;
         }
-
-        const audio = new Audio(signed.signedUrl);
+        const audio = new Audio(audioUrl);
         activeAudio = audio;
         activeButton = play;
         play.textContent = '■ Detener';
