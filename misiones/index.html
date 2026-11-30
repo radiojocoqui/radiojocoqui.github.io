@@ -1115,74 +1115,140 @@ if (!mission.assigned_to && mission.status === "pending") {
 
   } else {
 
-    requestButton.onclick = async () => {
+    requestButton.onclick = () => {
 
-      const startDate = prompt(
-        "Fecha propuesta de inicio (AAAA-MM-DD)"
-      );
+  if (item.querySelector(".mission-request-form")) return;
 
-      if (!startDate) return;
+  requestButton.hidden = true;
 
-      const dueDate = prompt(
-        "Fecha propuesta de entrega (AAAA-MM-DD)"
-      );
+  const form = document.createElement("form");
 
-      if (!dueDate) return;
+  form.className = "mission-request-form";
 
-      const validDate = value => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-        const date = new Date(value);
-        return !isNaN(date.getTime()) &&
-          date.toISOString().slice(0, 10) === value;
-      };
+  form.style.cssText = `
+    display:grid;
+    gap:14px;
+    padding:18px;
+    margin:15px 0;
+    background:#101b2b;
+    border:1px solid #34465b;
+    border-radius:14px;
+  `;
 
-      if (!validDate(startDate) ||
-          !validDate(dueDate) ||
-          dueDate < startDate) {
+  form.innerHTML = `
+    <h3 style="margin:0;">Solicitar misión</h3>
 
-        alert("Revisa las fechas ingresadas.");
-        return;
+    <label>
+      Fecha de realización
+      <input type="date" name="missionDate" required
+        style="display:block;width:100%;box-sizing:border-box;
+        padding:12px;margin-top:8px;font-size:16px;
+        background:#172536;color:white;
+        color-scheme:dark;border:1px solid #526175;
+        border-radius:8px;">
+    </label>
 
-      }
+    <label>
+      Comentarios (opcional)
+      <textarea name="message" rows="3"
+        placeholder="Agregar comentario..."
+        style="display:block;width:100%;box-sizing:border-box;
+        padding:12px;margin-top:8px;font-size:16px;
+        background:#172536;color:white;
+        border:1px solid #526175;
+        border-radius:8px;"></textarea>
+    </label>
 
-      const message = prompt(
-        "Comentarios adicionales (opcional)"
-      );
+    <button type="submit">ENVIAR SOLICITUD</button>
 
-      if (message === null) return;
+    <button type="button" class="cancel-request"
+      style="background:transparent;color:#aab8ca;">
+      CANCELAR
+    </button>
 
-      requestButton.disabled = true;
+    <p class="request-feedback" aria-live="polite"
+      style="margin:0;"></p>
+  `;
 
-      const { error } = await db
-        .from("rj_mission_applications")
-        .insert({
-          mission_id: mission.id,
-          user_id: currentUser.id,
-          proposed_start_date: startDate,
-          proposed_due_date: dueDate,
-          message: message,
-          status: "pending"
-        });
+  const dateInput = form.elements.missionDate;
 
-      if (error) {
+  const now = new Date();
 
-        requestButton.disabled = false;
-        alert(error.message);
-        return;
+  const today =
+    now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
 
-      }
+  dateInput.min = today;
 
-      requestButton.textContent = "SOLICITUD ENVIADA";
+  const cancelButton =
+    form.querySelector(".cancel-request");
 
-      requestStatus.textContent =
-        "Pendiente de aprobación del administrador.";
+  const sendButton =
+    form.querySelector('button[type="submit"]');
 
-    };
+  const feedback =
+    form.querySelector(".request-feedback");
+
+  cancelButton.onclick = () => {
+    form.remove();
+    requestButton.hidden = false;
+  };
+
+  form.onsubmit = async (event) => {
+
+    event.preventDefault();
+
+    const selectedDate = dateInput.value;
+
+    if (!selectedDate || selectedDate < today) {
+      feedback.textContent = "Selecciona una fecha válida.";
+      return;
+    }
+
+    sendButton.disabled = true;
+    cancelButton.disabled = true;
+    sendButton.textContent = "ENVIANDO...";
+
+    const { error } = await db
+      .from("rj_mission_applications")
+      .insert({
+        mission_id: mission.id,
+        user_id: currentUser.id,
+        proposed_start_date: selectedDate,
+        proposed_due_date: selectedDate,
+        message: form.elements.message.value.trim(),
+        status: "pending"
+      });
+
+    if (error) {
+
+      sendButton.disabled = false;
+      cancelButton.disabled = false;
+      sendButton.textContent = "ENVIAR SOLICITUD";
+      feedback.textContent = error.message;
+      return;
+
+    }
+
+    form.remove();
+
+    requestButton.hidden = false;
+    requestButton.disabled = true;
+    requestButton.textContent = "SOLICITUD ENVIADA";
+
+    requestStatus.textContent =
+      "Pendiente de aprobación del administrador.";
+
+  };
+
+    requestButton.after(form);
+
+};
 
   }
 
   item.append(requestButton, requestStatus);
-
 }// HISTORIAL DE AVANCES
 
     const updates = node("div", "");
