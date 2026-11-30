@@ -16,6 +16,7 @@
 
 body {
   margin: 0;
+  overflow: hidden;
   background: #050910;
   color: white;
   font-family: Arial, sans-serif;
@@ -195,7 +196,15 @@ button, .back {
 
 <button id="explore">EXPLORAR CASA JOCOQUI</button>
 
-<a class="back" href="../">UNIVERSO</a>
+<a class="back" href="../"
+   onclick="if(window.parent !== window){
+     event.preventDefault();
+     window.parent.document
+       .getElementById('casaJocoquiOverlay')
+       ?.remove();
+   }">
+   VOLVER AL UNIVERSO
+</a>
 
 <button id="reset">TIERRA</button>
 
