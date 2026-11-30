@@ -1124,5 +1124,79 @@ $("logoutBtn").addEventListener(
 init();
 
 </script>
+
+<!-- MENU DESPLEGABLE ADMINISTRADOR -->
+
+<style>
+#dashboard details.admin-menu {
+  margin-bottom: 16px;
+}
+
+#dashboard .admin-menu > summary {
+  cursor: pointer;
+  font-size: 20px;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#dashboard .admin-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+#dashboard .admin-menu > summary::after {
+  content: "+";
+  color: #c8a978;
+  font-size: 26px;
+}
+
+#dashboard .admin-menu[open] > summary::after {
+  content: "−";
+}
+
+#dashboard .admin-menu[open] > summary {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #344258;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const cards = document.querySelectorAll(
+    "#dashboard > .card"
+  );
+
+  cards.forEach(card => {
+
+    const heading = card.querySelector(":scope > h2");
+
+    if (!heading) return;
+
+    const menu = document.createElement("details");
+    menu.className = "admin-menu";
+
+    const summary = document.createElement("summary");
+    summary.textContent = heading.textContent;
+
+    heading.remove();
+
+    while (card.firstChild) {
+      menu.appendChild(card.firstChild);
+    }
+
+    menu.prepend(summary);
+    card.appendChild(menu);
+
+    menu.open = false;
+
+  });
+
+});
+</script>
+
 </body>
 </html>
