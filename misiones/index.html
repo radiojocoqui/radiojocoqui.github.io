@@ -1085,7 +1085,105 @@ if (canEdit === true) {
       }
     }
 
-    // HISTORIAL DE AVANCES
+    // SOLICITUD DE MISIÓN
+
+if (!mission.assigned_to && mission.status === "pending") {
+
+  const requestButton = node("button", "SOLICITAR MISIÓN");
+  requestButton.type = "button";
+
+  const requestStatus = node("p", "", "muted");
+
+  const { data: applications, error: applicationError } = await db
+    .from("rj_mission_applications")
+    .select("id,status")
+    .eq("mission_id", mission.id)
+    .eq("user_id", currentUser.id);
+
+  if (applicationError) {
+
+    requestButton.disabled = true;
+    requestStatus.textContent =
+      "No se pudo consultar tu solicitud.";
+
+  } else if (applications.some(a => a.status === "pending")) {
+
+    requestButton.disabled = true;
+    requestButton.textContent = "SOLICITUD ENVIADA";
+    requestStatus.textContent =
+      "Pendiente de aprobación del administrador.";
+
+  } else {
+
+    requestButton.onclick = async () => {
+
+      const startDate = prompt(
+        "Fecha propuesta de inicio (AAAA-MM-DD)"
+      );
+
+      if (!startDate) return;
+
+      const dueDate = prompt(
+        "Fecha propuesta de entrega (AAAA-MM-DD)"
+      );
+
+      if (!dueDate) return;
+
+      const validDate = value => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const date = new Date(value);
+        return !isNaN(date.getTime()) &&
+          date.toISOString().slice(0, 10) === value;
+      };
+
+      if (!validDate(startDate) ||
+          !validDate(dueDate) ||
+          dueDate < startDate) {
+
+        alert("Revisa las fechas ingresadas.");
+        return;
+
+      }
+
+      const message = prompt(
+        "Comentarios adicionales (opcional)"
+      );
+
+      if (message === null) return;
+
+      requestButton.disabled = true;
+
+      const { error } = await db
+        .from("rj_mission_applications")
+        .insert({
+          mission_id: mission.id,
+          user_id: currentUser.id,
+          proposed_start_date: startDate,
+          proposed_due_date: dueDate,
+          message: message,
+          status: "pending"
+        });
+
+      if (error) {
+
+        requestButton.disabled = false;
+        alert(error.message);
+        return;
+
+      }
+
+      requestButton.textContent = "SOLICITUD ENVIADA";
+
+      requestStatus.textContent =
+        "Pendiente de aprobación del administrador.";
+
+    };
+
+  }
+
+  item.append(requestButton, requestStatus);
+
+}// HISTORIAL DE AVANCES
 
     const updates = node("div", "");
 
