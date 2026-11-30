@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa Jocoqui | Radio Jocoqui</title>
+
+<link href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #050910;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+#map {
+  position: fixed;
+  inset: 0;
+}
+
+.header {
+  position: fixed;
+  top: 25px;
+  left: 25px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.header h1 {
+  font-size: 22px;
+  letter-spacing: 5px;
+  margin: 0;
+  text-shadow: 0 2px 8px #000;
+}
+
+.header p {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #d5bd8c;
+}
+
+button, .back {
+  background: rgba(8, 16, 28, .9);
+  color: white;
+  border: 1px solid #bba578;
+  border-radius: 12px;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-decoration: none;
+}
+
+.back {
+  position: fixed;
+  bottom: 25px;
+  left: 20px;
+  z-index: 10;
+}
+
+#explore {
+  position: fixed;
+  bottom: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  white-space: nowrap;
+}
+
+#reset {
+  position: fixed;
+  bottom: 25px;
+  right: 20px;
+  z-index: 10;
+}
+
+.house-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.house-icon {
+  width: 65px;
+  height: 65px;
+  background: #d5bd8c;
+  border: 3px solid white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 25px #d5bd8c88;
+}
+
+.house-marker span {
+  margin-top: 10px;
+  background: #08101c;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+#menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, 90vw);
+  max-height: 85vh;
+  overflow: auto;
+  background: rgba(8, 16, 28, .96);
+  backdrop-filter: blur(18px);
+  border: 1px solid #bba578;
+  border-radius: 24px;
+  padding: 25px;
+  z-index: 30;
+  display: none;
+}
+
+#menu h2 {
+  text-align: center;
+  font-size: 19px;
+  letter-spacing: 4px;
+}
+
+#menu p {
+  text-align: center;
+  font-size: 12px;
+  color: #d5bd8c;
+}
+
+#menu .option {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  text-align: left;
+  border-color: #354052;
+}
+
+#close {
+  width: 100%;
+  margin-top: 15px;
+}
+
+#detail {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d5bd8c;
+}
+
+@media(max-width:600px) {
+  .header {
+    top: 18px;
+    left: 15px;
+  }
+
+  .header h1 {
+    font-size: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="header">
+  <h1>CASA JOCOQUI</h1>
+  <p>TIERRA · RADIO JOCOQUI</p>
+</div>
+
+<button id="explore">EXPLORAR CASA JOCOQUI</button>
+
+<a class="back" href="../">UNIVERSO</a>
+
+<button id="reset">TIERRA</button>
+
+<div id="menu" role="dialog" aria-label="Menú Casa Jocoqui">
+
+  <h2>CASA JOCOQUI</h2>
+  <p>PRESA JOCOQUI · MÉXICO</p>
+
+  <button class="option">Conoce la casa</button>
+  <button class="option">Habitaciones</button>
+  <button class="option">Reservaciones</button>
+  <button class="option">Day Pass</button>
+  <button class="option">Experiencias</button>
+  <button class="option">Galería</button>
+  <button class="option">Portal de huéspedes</button>
+
+  <div id="detail"></div>
+
+  <button id="close">CERRAR</button>
+
+</div>
+
+<script>
+
+const CASA = [-102.3639063, 22.126187];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/liberty",
+  center: [-102, 22],
+  zoom: 1.5,
+  minZoom: 0,
+  maxZoom: 19,
+  attributionControl: true
+});
+
+map.addControl(
+  new maplibregl.NavigationControl(),
+  "top-right"
+);
+
+const menu = document.getElementById("menu");
+const explore = document.getElementById("explore");
+
+let marker;
+
+map.on("load", () => {
+
+  map.setProjection({ type: "globe" });
+
+  const layers = map.getStyle().layers;
+
+  layers.forEach(layer => {
+
+    const id = layer.id.toLowerCase();
+
+    if (layer.type === "background") {
+      map.setPaintProperty(
+        layer.id,
+        "background-color",
+        "#e5e9cb"
+      );
+    }
+
+    if (layer.type === "fill") {
+
+      if (id.includes("water")) {
+        map.setPaintProperty(
+          layer.id,
+          "fill-color",
+          "#58b6df"
+        );
+      }
+
+      if (
+        id.includes("forest") ||
+        id.includes("wood") ||
+        id.includes("grass") ||
+        id.includes("park")
+      ) {
+        map.setPaintProperty(
+          layer.id,
+          "fill-color",
+          "#91c77b"
+        );
+      }
+
+      if (id.includes("building")) {
+        map.setPaintProperty(
+          layer.id,
+          "fill-color",
+          "#dfc5a0"
+        );
+      }
+    }
+  });
+
+  const house = document.createElement("button");
+
+  house.className = "house-marker";
+  house.setAttribute("aria-label", "Abrir Casa Jocoqui");
+
+  house.innerHTML = `
+    <div class="house-icon">
+      <svg width="36" height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#101722"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+        <path d="M3 10L12 3L21 10"/>
+        <path d="M5 9V21H19V9"/>
+        <path d="M9 21V14H15V21"/>
+      </svg>
+    </div>
+    <span>CASA JOCOQUI</span>
+  `;
+
+  marker = new maplibregl.Marker({
+    element: house,
+    anchor: "bottom"
+  }).setLngLat(CASA).addTo(map);
+
+  function updateMarker() {
+    house.style.display =
+      map.getZoom() >= 10 ? "flex" : "none";
+  }
+
+  map.on("zoom", updateMarker);
+
+  updateMarker();
+
+  house.addEventListener("click", event => {
+
+    event.stopPropagation();
+
+    map.easeTo({
+      center: CASA,
+      zoom: Math.max(map.getZoom(), 15),
+      duration: 1200
+    });
+
+    menu.style.display = "block";
+
+  });
+
+});
+
+explore.addEventListener("click", () => {
+
+  menu.style.display = "none";
+
+  map.flyTo({
+    center: CASA,
+    zoom: 15,
+    pitch: 30,
+    bearing: 0,
+    duration: 6500,
+    essential: true
+  });
+
+});
+
+document.getElementById("reset")
+  .addEventListener("click", () => {
+
+    menu.style.display = "none";
+
+    map.flyTo({
+      center: [-102, 22],
+      zoom: 1.5,
+      pitch: 0,
+      bearing: 0,
+      duration: 4500
+    });
+
+  });
+
+document.getElementById("close")
+  .addEventListener("click", () => {
+
+    menu.style.display = "none";
+
+  });
+
+document.querySelectorAll(".option")
+  .forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      document.getElementById("detail").textContent =
+        button.textContent +
+        " — Sección en desarrollo.";
+
+    });
+
+  });
+
+</script>
+
+</body>
+</html>
