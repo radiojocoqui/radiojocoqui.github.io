@@ -1222,8 +1222,25 @@ audio.addEventListener("error", () => {
   updatePlayButton();
 });
 
-loadTrack(0);
-</script>
+loadTrack(0, true);
+
+function iniciarRadio() {
+  if (audio.paused) {
+    playCurrent();
+  }
+}
+
+function quitarInicioAutomatico() {
+  document.removeEventListener("click", iniciarRadio);
+  document.removeEventListener("keydown", iniciarRadio);
+}
+
+audio.addEventListener("play", quitarInicioAutomatico, {
+  once: true
+});
+
+document.addEventListener("click", iniciarRadio);
+document.addEventListener("keydown", iniciarRadio);
 
 <!-- SOL CON TEXTURA DE PLASMA -->
 
