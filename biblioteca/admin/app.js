@@ -29,6 +29,78 @@ const status = message => {
 const safeError = error =>
   error?.message || 'Ocurrió un error';
 
+// RADIO JOCOQUI - DETECTOR DE DURACION MUSICAL
+
+function detectDuration(source) {
+  return new Promise((resolve, reject) => {
+    const audio = document.createElement('audio');
+    const local = source instanceof Blob;
+
+    const url = local
+      ? URL.createObjectURL(source)
+      : source;
+
+    let finished = false;
+
+    const finish = (error, duration) => {
+      if (finished) return;
+      finished = true;
+
+      clearTimeout(timer);
+
+      audio.onloadedmetadata = null;
+      audio.ondurationchange = null;
+      audio.onerror = null;
+
+      audio.removeAttribute('src');
+      audio.load();
+
+      if (local) URL.revokeObjectURL(url);
+
+      if (error) reject(error);
+      else resolve(duration);
+    };
+
+    const checkDuration = () => {
+      const duration = audio.duration;
+
+      if (Number.isFinite(duration) && duration > 0) {
+        finish(null, duration);
+      }
+    };
+
+    const timer = setTimeout(() => {
+      finish(new Error('Tiempo de lectura agotado'));
+    }, 30000);
+
+    audio.preload = 'metadata';
+    audio.onloadedmetadata = checkDuration;
+    audio.ondurationchange = checkDuration;
+
+    audio.onerror = () => {
+      finish(new Error('No se pudo leer la duracion'));
+    };
+
+    audio.src = url;
+    audio.load();
+  });
+}
+
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return 'Sin calcular';
+  }
+
+  const total = Math.floor(seconds);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+
+  return [h, m, s]
+    .map(value => String(value).padStart(2, '0'))
+    .join(':');
+}
+
 async function workerRequest(path, options = {}) {
   const { data: { session }, error } =
     await sb.auth.getSession();
