@@ -2064,6 +2064,83 @@ document.addEventListener("keydown", (event) => {
     miniTitle.setAttribute("aria-expanded", "false");
   }
 });
+
+</script>
+
+<script>
+/* RADIO JOCOQUI — CATALOGO MUSICAL UNIVERSAL */
+
+(async function cargarCatalogoUniversal() {
+
+  try {
+
+    const client = await window.jocoquiEventAccessReady;
+
+    if (!client) {
+      throw new Error("Supabase no disponible");
+    }
+
+    const { data, error } = await client.rpc(
+      "rj_universal_music_catalog"
+    );
+
+    if (error) throw error;
+
+    if (!Array.isArray(data)) return;
+
+    const seen = new Set(
+      tracks.map(track =>
+        new URL(track.file, document.baseURI).href
+      )
+    );
+
+    for (const row of data) {
+
+      if (
+        typeof row.storage_path !== "string" ||
+        typeof row.title !== "string"
+      ) continue;
+
+      let url;
+
+      try {
+        url = new URL(row.storage_path);
+      } catch {
+        continue;
+      }
+
+      if (
+        url.origin !== "https://audio.radiojocoqui.com" ||
+        !url.pathname.startsWith("/musica/") ||
+        !url.pathname.toLowerCase().endsWith(".mp3") ||
+        url.username ||
+        url.password ||
+        seen.has(url.href)
+      ) continue;
+
+      tracks.push({
+        title: row.title,
+        file: url.href
+      });
+
+      seen.add(url.href);
+
+    }
+
+    renderPlaylist();
+
+  } catch (error) {
+
+    console.warn(
+      "Radio Jocoqui: catalogo universal no disponible",
+      error
+    );
+
+  }
+
+})();
+
 </script>
 </body>
 </html>
+
